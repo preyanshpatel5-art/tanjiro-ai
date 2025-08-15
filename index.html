@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat with Tanjiro</title>
+  <style>
+    body { font-family: Arial; background: #f0f0f0; text-align: center; }
+    #chat { width: 400px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #ccc; }
+    #messages { height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+    #userMessage { width: 70%; padding: 5px; }
+    #sendBtn { padding: 5px 10px; }
+    .tanjiro { color: #0077cc; font-weight: bold; }
+    .user { color: #cc0000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Chat with Tanjiro</h1>
+  <div id="chat">
+    <div id="messages"></div>
+    <input type="text" id="userMessage" placeholder="Type your message..." />
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById('messages');
+    const userMessageInput = document.getElementById('userMessage');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const BACKEND_URL = "https://YOUR_RENDER_BACKEND_URL/chat"; // Replace with Render URL
+
+    async function sendMessage() {
+      const userMessage = userMessageInput.value;
+      if (!userMessage) return;
+      messagesDiv.innerHTML += `<span class="user">You:</span> ${userMessage}<br>`;
+      userMessageInput.value = '';
+
+      const response = await fetch(BACKEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userMessage })
+      });
+
+      const data = await response.json();
+      messagesDiv.innerHTML += `<span class="tanjiro">Tanjiro:</span> ${data.reply}<br>`;
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    userMessageInput.addEventListener('keypress', e => { if(e.key === 'Enter') sendMessage(); });
+  </script>
+</body>
+</html>
